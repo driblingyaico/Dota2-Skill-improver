@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dota2 Skill Enhancer — Прокачай свой скилл</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --bg-card: #1a2235;
+            --bg-card-hover: #1f2a40;
+            --accent-red: #e74c3c;
+            --accent-red-glow: rgba(231, 76, 60, 0.3);
+            --accent-gold: #f39c12;
+            --accent-gold-glow: rgba(243, 156, 18, 0.3);
+            --accent-blue: #3498db;
+            --accent-green: #2ecc71;
+            --accent-purple: #9b59b6;
+            --accent-cyan: #00d4ff;
+            --text-primary: #e8e8e8;
+            --text-secondary: #8892a4;
+            --text-muted: #4a5568;
+            --border-color: #2d3748;
+            --gradient-fire: linear-gradient(135deg, #e74c3c, #f39c12);
+            --gradient-ice: linear-gradient(135deg, #3498db, #00d4ff);
+            --gradient-void: linear-gradient(135deg, #9b59b6, #e74c3c);
+            --gradient-nature: linear-gradient(135deg, #2ecc71, #3498db);
+            --brand-gradient: linear-gradient(135deg, #8e44ad, #e74c3c);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-particles::before,
+        .bg-particles::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .bg-particles::before {
+            width: 600px;
+            height: 600px;
+            background: var(--accent-red);
+            top: -200px;
+            right: -200px;
+        }
+
+        .bg-particles::after {
+            width: 500px;
+            height: 500px;
+            background: var(--accent-purple);
+            bottom: -200px;
+            left: -200px;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(50px, 50px) scale(1.1); }
+            50% { transform: translate(-30px, 80px) scale(0.9); }
+            75% { transform: translate(70px, -30px) scale(1.05); }
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(10, 14, 23, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding: 0 2rem;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .nav-logo-icon {
+            width: 42px;
+            height: 42px;
+            background: var(--brand-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 900;
+            color: white;
+            box-shadow: 0 4px 15px rgba(142, 68, 173, 0.4);
+            transition: transform 0.3s;
+        }
+
+        .nav-logo:hover .nav-logo-icon {
+            transform: rotate(5deg) scale(1.05);
+        }
+
+        .nav-logo-text {
+            font-size: 1.4rem;
+            font-weight: 800;
+            background: var(--brand-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-link {
+            padding: 8px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.3s;
+            border: none;
+            background: none;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .nav-link.active {
+            color: var(--text-primary);
+            background: rgba(142, 68, 173, 0.15);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 2px;
+            background: var(--accent-purple);
+            border-radius: 2px;
+        }
+
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 12px;
+            transition: background 0.3s;
+        }
+
+        .nav-user:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .nav-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--brand-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .nav-user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav-user-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .nav-user-mmr {
+            font-size: 0.75rem;
+            color: var(--accent-gold);
+        }
+
+        .main-content {
+            padding-top: 70px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .profile-hero {
+            padding: 3rem 2rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .profile-header {
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .profile-avatar-section {
+            position: relative;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 24px;
+            background: var(--brand-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 900;
+            box-shadow: 0 8px 30px rgba(142, 68, 173, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-avatar::after {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            border-radius: 22px;
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+
+        .profile-level-badge {
+            position: absolute;
+            bottom: -8px;
+            right: -8px;
+            background: var(--accent-gold);
+            color: #000;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px var(--accent-gold-glow);
+        }
+
+        .profile-info {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .profile-name {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+            letter-spacing: -0.5px;
+        }
+
+        .profile-title {
+            color: var(--accent-gold);
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .profile-stats-row {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .profile-stat {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .profile-stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .mmr-bar-container {
+            margin-top: 1.5rem;
+            max-width: 500px;
+        }
+
+        .mmr-bar-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .mmr-bar-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .mmr-bar-value {
+            font-size: 0.8rem;
+            color: var(--accent-gold);
+            font-weight: 600;
+        }
+
+        .mmr-bar {
+            height: 8px;
+            background: var(--bg-card);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .mmr-bar-fill {
+            height: 100%;
+            background: var(--brand-gradient);
+            border-radius: 4px;
+            transition: width 1.5s ease;
+            box-shadow: 0 0 10px rgba(142, 68, 173, 0.4);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            padding: 0 2rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        .stat-card:nth-child(1)::before { background: var(--gradient-fire); }
+        .stat-card:nth-child(2)::before { background: var(--gradient-ice); }
+        .stat-card:nth-child(3)::before { background: var(--gradient-nature); }
+        .stat-card:nth-child(4)::before { background: var(--gradient-void); }
+        .stat-card:nth-child(5)::before { background: linear-gradient(135deg, #f39c12, #2ecc71); }
+        .stat-card:nth-child(6)::before { background: linear-gradient(135deg, #00d4ff, #9b59b6); }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255,255,255,0.1);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+
+        .stat-card-icon {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .stat-card-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .stat-card-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .stat-card-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .stat-card-change.positive {
+            color: var(--accent-green);
+            background: rgba(46, 204, 113, 0.1);
+        }
+
+        .stat-card-change.negative {
+            color: var(--accent-red);
+            background: rgba(231, 76, 60, 0.1);
+        }
+
+        .section {
+            padding: 0 2rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .section-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .hero-pool {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 1rem;
+        }
+
+        .hero-card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            padding: 1rem;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.05);
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+
+        .hero-card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 14px;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+
+        .hero-card-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .hero-card-games {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        .hero-card-winrate {
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+
+        .hero-card-winrate.high { color: var(--accent-green); }
+        .hero-card-winrate.mid { color: var(--accent-gold); }
+        .hero-card-winrate.low { color: var(--accent-red); }
+
+        .training-hero {
+            padding: 3rem 2rem 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .training-hero h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            letter-spacing: -1px;
+            margin-bottom: 0.5rem;
+            background: var(--brand-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .training-hero p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .training-modes {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .mode-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mode-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .mode-card:nth-child(1)::before { background: var(--accent-red); }
+        .mode-card:nth-child(2)::before { background: var(--accent-blue); }
+        .mode-card:nth-child(3)::before { background: var(--accent-green); }
+        .mode-card:nth-child(4)::before { background: var(--accent-purple); }
+        .mode-card:nth-child(5)::before { background: var(--accent-gold); }
+        .mode-card:nth-child(6)::before { background: var(--accent-cyan); }
+
+        .mode-card:hover {
+            transform: translateX(8px);
+            border-color: rgba(255,255,255,0.1);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+
+        .mode-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            flex-shrink: 0;
+        }
+
+        .mode-content {
+            flex: 1;
+        }
+
+        .mode-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .mode-description {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .mode-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .mode-tag {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .mode-tag.easy {
+            color: var(--accent-green);
+            background: rgba(46, 204, 113, 0.1);
+        }
+
+        .mode-tag.medium {
+            color: var(--accent-gold);
+            background: rgba(243, 156, 18, 0.1);
+        }
+
+        .mode-tag.hard {
+            color: var(--accent-red);
+            background: rgba(231, 76, 60, 0.1);
+        }
+
+        .mode-tag.time {
+            color: var(--accent-blue);
+            background: rgba(52, 152, 219, 0.1);
+        }
+
+        .mode-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .mode-difficulty {
+            display: flex;
+            gap: 3px;
+        }
+
+        .mode-difficulty-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--border-color);
+        }
+
+        .mode-difficulty-dot.filled {
+            background: var(--accent-red);
+            box-shadow: 0 0 6px var(--accent-red-glow);
+        }
+
+        .mode-progress-text {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .mode-progress-bar {
+            width: 100px;
+            height: 6px;
+            background: var(--bg-secondary);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .mode-progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 1s ease;
+        }
+
+        .mode-start-btn {
+            padding: 10px 24px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .mode-start-btn.primary {
+            background: var(--brand-gradient);
+            color: white;
+            box-shadow: 0 4px 15px rgba(142, 68, 173, 0.4);
+        }
+
+        .mode-start-btn.primary:hover {
+            box-shadow: 0 6px 25px rgba(142, 68, 173, 0.5);
+            transform: scale(1.05);
+        }
+
+        .mode-start-btn.secondary {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .mode-start-btn.secondary:hover {
+            background: rgba(255,255,255,0.1);
+            color: var(--text-primary);
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 2.5rem;
+            max-width: 600px;
+            width: 90%;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.9) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-close {
+            float: right;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+            background: rgba(255,255,255,0.1);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .lasthit-game { text-align: center; }
+        .lasthit-arena {
+            background: var(--bg-primary);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            min-height: 200px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .creep {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0 15px;
+            cursor: pointer;
+            transition: transform 0.15s;
+            user-select: none;
+        }
+        .creep:hover { transform: scale(1.1); }
+        .creep:active { transform: scale(0.9); }
+        .creep-icon {
+            width: 60px; height: 60px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; font-weight: 800; margin-bottom: 6px;
+            transition: all 0.3s; position: relative;
+        }
+        .creep-ally { background: linear-gradient(135deg, #2ecc71, #27ae60); color: white; }
+        .creep-enemy { background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; }
+        .creep-hp { font-size: 0.75rem; font-weight: 700; color: var(--text-primary); }
+        .creep-hp-bar { width: 50px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+        .creep-hp-fill { height: 100%; background: var(--accent-green); border-radius: 2px; transition: width 0.3s; }
+        .creep-hp-fill.low { background: var(--accent-red); }
+
+        .lasthit-score { display: flex; justify-content: center; gap: 2rem; margin-bottom: 1rem; }
+        .lasthit-score-item { text-align: center; }
+        .lasthit-score-value { font-size: 2rem; font-weight: 800; }
+        .lasthit-score-label { font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; }
+        .lasthit-timer { font-size: 1.2rem; font-weight: 700; color: var(--accent-gold); margin-bottom: 1rem; }
+        .lasthit-feedback {
+            position: fixed; font-size: 1.5rem; font-weight: 800; pointer-events: none;
+            animation: feedbackUp 0.8s ease forwards; z-index: 3000;
+        }
+        @keyframes feedbackUp {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-60px); }
+        }
+
+        .quiz-game { text-align: center; }
+        .quiz-question { font-size: 1.2rem; font-weight: 600; margin-bottom: 1.5rem; line-height: 1.5; }
+        .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .quiz-option {
+            padding: 16px; border-radius: 12px; background: var(--bg-secondary);
+            border: 2px solid var(--border-color); color: var(--text-primary);
+            font-size: 0.95rem; font-weight: 500; cursor: pointer; transition: all 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-option:hover { border-color: var(--accent-blue); background: rgba(52, 152, 219, 0.1); }
+        .quiz-option.correct { border-color: var(--accent-green); background: rgba(46, 204, 113, 0.15); color: var(--accent-green); }
+        .quiz-option.wrong { border-color: var(--accent-red); background: rgba(231, 76, 60, 0.15); color: var(--accent-red); }
+        .quiz-progress { margin-bottom: 1rem; }
+        .quiz-progress-bar { height: 6px; background: var(--bg-secondary); border-radius: 3px; overflow: hidden; }
+        .quiz-progress-fill { height: 100%; background: var(--gradient-ice); border-radius: 3px; transition: width 0.5s ease; }
+        .quiz-progress-text { font-size: 0.8rem; color: var(--text-secondary); margin-top: 6px; }
+
+        .map-game { text-align: center; }
+        .map-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-width: 400px; margin: 0 auto 1.5rem; }
+        .map-cell {
+            aspect-ratio: 1; border-radius: 10px; background: var(--bg-secondary);
+            border: 2px solid var(--border-color); display: flex; align-items: center;
+            justify-content: center; font-size: 1.5rem; cursor: pointer; transition: all 0.3s;
+        }
+        .map-cell:hover { border-color: rgba(255,255,255,0.2); }
+        .map-cell.revealed { background: var(--bg-card); border-color: var(--accent-blue); }
+        .map-cell.enemy-spotted { background: rgba(231, 76, 60, 0.2); border-color: var(--accent-red); animation: pulse 1s infinite; }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 var(--accent-red-glow); }
+            50% { box-shadow: 0 0 0 8px transparent; }
+        }
+        .map-instructions { color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1rem; }
+
+        .results-screen { text-align: center; }
+        .results-score { font-size: 4rem; font-weight: 900; background: var(--brand-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem; }
+        .results-label { font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 2rem; }
+        .results-stats { display: flex; justify-content: center; gap: 2rem; margin-bottom: 2rem; flex-wrap: wrap; }
+        .results-stat { text-align: center; }
+        .results-stat-value { font-size: 1.5rem; font-weight: 800; }
+        .results-stat-label { font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; }
+        .results-btn {
+            padding: 14px 32px; border-radius: 12px; border: none; font-weight: 700;
+            font-size: 1rem; cursor: pointer; transition: all 0.3s; margin: 0 8px; font-family: 'Inter', sans-serif;
+        }
+        .results-btn.primary { background: var(--brand-gradient); color: white; box-shadow: 0 4px 15px rgba(142, 68, 173, 0.4); }
+        .results-btn.secondary { background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--border-color); }
+
+        .analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; max-width: 1200px; margin: 0 auto; padding: 0 2rem 2rem; }
+        .analytics-card { background: var(--bg-card); border-radius: 16px; padding: 1.5rem; border: 1px solid rgba(255,255,255,0.05); }
+        .analytics-card-title { font-size: 1rem; font-weight: 700; margin-bottom: 1rem; }
+        .chart-bars { display: flex; align-items: flex-end; gap: 6px; height: 120px; }
+        .chart-bar { flex: 1; border-radius: 4px 4px 0 0; min-height: 10px; transition: height 1s ease; position: relative; }
+        .chart-bar:hover { opacity: 0.8; }
+        .chart-bar-label { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 0.6rem; color: var(--text-muted); white-space: nowrap; }
+        .chart-bar-value { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 0.65rem; font-weight: 700; color: var(--text-secondary); }
+        .recommendations { list-style: none; }
+        .recommendations li { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
+        .recommendations li:last-child { border-bottom: none; }
+        .rec-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
+        .rec-icon.tip { background: rgba(52, 152, 219, 0.15); }
+        .rec-icon.warn { background: rgba(243, 156, 18, 0.15); }
+        .rec-icon.good { background: rgba(46, 204, 113, 0.15); }
+        .weekly-summary { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 1rem; }
+        .week-day { text-align: center; }
+        .week-day-name { font-size: 0.65rem; color: var(--text-muted); margin-bottom: 4px; }
+        .week-day-bar { height: 40px; border-radius: 4px; background: var(--bg-secondary); position: relative; overflow: hidden; }
+        .week-day-fill { position: absolute; bottom: 0; left: 0; right: 0; border-radius: 4px; background: var(--brand-gradient); transition: height 1s ease; }
+        .week-day-value { position: absolute; top: 4px; left: 0; right: 0; font-size: 0.65rem; font-weight: 700; }
+
+        .xp-section { padding: 0 2rem 1rem; max-width: 1200px; margin: 0 auto; }
+        .xp-container { background: var(--bg-card); border-radius: 16px; padding: 1.2rem 1.5rem; border: 1px solid rgba(255,255,255,0.05); }
+        .xp-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .xp-level { font-weight: 700; font-size: 0.9rem; }
+        .xp-level span { color: var(--accent-gold); }
+        .xp-text { font-size: 0.8rem; color: var(--text-secondary); }
+        .xp-bar { height: 10px; background: var(--bg-secondary); border-radius: 5px; overflow: hidden; }
+        .xp-fill { height: 100%; background: var(--brand-gradient); border-radius: 5px; transition: width 1.5s ease; box-shadow: 0 0 10px rgba(142, 68, 173, 0.4); }
+
+        .streak-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; background: rgba(243, 156, 18, 0.1); border: 1px solid rgba(243, 156, 18, 0.2); border-radius: 10px; font-size: 0.85rem; font-weight: 600; color: var(--accent-gold); }
+
+        .mobile-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: rgba(10, 14, 23, 0.95); backdrop-filter: blur(20px); border-top: 1px solid rgba(255,255,255,0.05); padding: 8px 0; z-index: 1000; }
+        @media (max-width: 768px) {
+            .navbar { padding: 0 1rem; }
+            .nav-links { display: none; }
+            .nav-user-info { display: none; }
+            .profile-header { flex-direction: column; align-items: center; text-align: center; }
+            .profile-stats-row { justify-content: center; }
+            .mmr-bar-container { margin: 1.5rem auto 0; }
+            .mode-card { flex-direction: column; text-align: center; }
+            .mode-meta { align-items: center; flex-direction: row; }
+            .analytics-grid { grid-template-columns: 1fr; }
+            .quiz-options { grid-template-columns: 1fr; }
+            .training-hero h1 { font-size: 1.8rem; }
+            .mobile-nav { display: flex; justify-content: space-around; }
+            .main-content { padding-bottom: 70px; }
+        }
+
+        .mobile-nav-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; color: var(--text-muted); font-size: 0.65rem; cursor: pointer; padding: 8px 16px; border-radius: 8px; transition: all 0.3s; font-family: 'Inter', sans-serif; }
+        .mobile-nav-btn.active { color: var(--accent-purple); }
+        .mobile-nav-btn-icon { font-size: 1.3rem; }
+
+        .toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--bg-card); border: 1px solid rgba(255,255,255,0.1); padding: 12px 24px; border-radius: 12px; font-size: 0.9rem; font-weight: 600; z-index: 3000; transition: transform 0.3s ease; box-shadow: 0 8px 30px rgba(0,0,0,0.4); }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+    </style>
+</head>
+<body>
+    <div class="bg-particles"></div>
+
+    <nav class="navbar">
+        <div class="nav-logo" onclick="switchPage('profile')">
+            <div class="nav-logo-icon">SE</div>
+            <div class="nav-logo-text">Skill Enhancer</div>
+        </div>
+
+        <div class="nav-links">
+            <button class="nav-link active" data-page="profile" onclick="switchPage('profile')">👤 Профиль</button>
+            <button class="nav-link" data-page="training" onclick="switchPage('training')">🎮 Тренировки</button>
+            <button class="nav-link" data-page="analytics" onclick="switchPage('analytics')">📊 Аналитика</button>
+        </div>
+
+        <div class="nav-user" onclick="switchPage('profile')">
+            <div class="nav-avatar">🎮</div>
+            <div class="nav-user-info">
+                <div class="nav-user-name">ShadowFiend_97</div>
+                <div class="nav-user-mmr">⭐ 4,250 MMR</div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="mobile-nav">
+        <button class="mobile-nav-btn active" data-page="profile" onclick="switchPage('profile')">
+            <span class="mobile-nav-btn-icon">👤</span> Профиль
+        </button>
+        <button class="mobile-nav-btn" data-page="training" onclick="switchPage('training')">
+            <span class="mobile-nav-btn-icon">🎮</span> Тренировки
+        </button>
+        <button class="mobile-nav-btn" data-page="analytics" onclick="switchPage('analytics')">
+            <span class="mobile-nav-btn-icon">📊</span> Аналитика
+        </button>
+    </div>
+
+    <div class="main-content">
+
+        <div class="page active" id="page-profile">
+            <div class="profile-hero">
+                <div class="profile-header">
+                    <div class="profile-avatar-section">
+                        <div class="profile-avatar">🎮</div>
+                        <div class="profile-level-badge">LVL 24</div>
+                    </div>
+                    <div class="profile-info">
+                        <div class="profile-name">ShadowFiend_97</div>
+                        <div class="profile-title">🏆 Legend II — 4,250 MMR</div>
+                        <div class="profile-stats-row">
+                            <div class="profile-stat"><div class="profile-stat-value" style="color: var(--accent-green);">58%</div><div class="profile-stat-label">Winrate</div></div>
+                            <div class="profile-stat"><div class="profile-stat-value">1,247</div><div class="profile-stat-label">Матчей</div></div>
+                            <div class="profile-stat"><div class="profile-stat-value" style="color: var(--accent-gold);">7.2</div><div class="profile-stat-label">KDA</div></div>
+                            <div class="profile-stat"><div class="profile-stat-value">623</div><div class="profile-stat-label">GPM (avg)</div></div>
+                        </div>
+                        <div class="mmr-bar-container">
+                            <div class="mmr-bar-header">
+                                <span class="mmr-bar-label">Прогресс до Legend III</span>
+                                <span class="mmr-bar-value">4,250 / 4,500</span>
+                            </div>
+                            <div class="mmr-bar"><div class="mmr-bar-fill" style="width: 85%;"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="xp-section">
+                <div class="xp-container">
+                    <div class="xp-header">
+                        <div class="xp-level">Уровень скилла: <span>24</span></div>
+                        <div class="xp-text">2,340 / 3,000 XP</div>
+                    </div>
+                    <div class="xp-bar"><div class="xp-fill" style="width: 78%;"></div></div>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-card-icon">🎯</div><div class="stat-card-value">87%</div><div class="stat-card-label">Точность ластхита</div><div class="stat-card-change positive">↑ +3% за неделю</div></div>
+                <div class="stat-card"><div class="stat-card-icon">🗺️</div><div class="stat-card-value">72%</div><div class="stat-card-label">Осведомлённость карты</div><div class="stat-card-change positive">↑ +5% за неделю</div></div>
+                <div class="stat-card"><div class="stat-card-icon">⚔️</div><div class="stat-card-value">64%</div><div class="stat-card-label">Точность скиллшотов</div><div class="stat-card-change negative">↓ -2% за неделю</div></div>
+                <div class="stat-card"><div class="stat-card-icon">🧠</div><div class="stat-card-value">91%</div><div class="stat-card-label">Знание предметов</div><div class="stat-card-change positive">↑ +8% за неделю</div></div>
+                <div class="stat-card"><div class="stat-card-icon">⏱️</div><div class="stat-card-value">42</div><div class="stat-card-label">Часов тренировки</div><div class="stat-card-change positive">↑ +12ч за неделю</div></div>
+                <div class="stat-card"><div class="stat-card-icon">🔥</div><div class="stat-card-value">7</div><div class="stat-card-label">Дней подряд</div><div class="streak-badge">🔥 Серия!</div></div>
+            </div>
+
+            <div class="section">
+                <div class="section-header">
+                    <div>
+                        <div class="section-title">🦸 Пул героев</div>
+                        <div class="section-subtitle">Твои самые играемые герои</div>
+                    </div>
+                </div>
+                <div class="hero-pool">
+                    <div class="hero-card"><div class="hero-card-icon" style="background: linear-gradient(135deg, #2c3e50, #34495e);">😈</div><div class="hero-card-name">Shadow Fiend</div><div class="hero-card-games">312 матчей</div><div class="hero-card-winrate high">62% WR</div></div>
+                    <div class="hero-card"><div class="hero-card-icon" style="background: linear-gradient(135deg, #8e44ad, #9b59b6);">🧙</div><div class="hero-card-name">Invoker</div><div class="hero-card-games">187 матчей</div><div class="hero-card-winrate mid">54% WR</div></div>
+                    <div class="hero-card"><div class="hero-card-icon" style="background: linear-gradient(135deg, #2980b9, #3498db);">❄️</div><div class="hero-card-name">Crystal Maiden</div><div class="hero-card-games">156 матчей</div><div class="hero-card-winrate high">59% WR</div></div>
+                    <div class="hero-card"><div class="hero-card-icon" style="background: linear-gradient(135deg, #c0392b, #e74c3c);">👹</div><div class="hero-card-name">Axe</div><div class="hero-card-games">134 матчей</div><div class="hero-card-winrate mid">51% WR</div></div>
+                    <div class="hero-card"><div class="hero-card-icon" style="background: linear-gradient(135deg, #27ae60, #2ecc71);">🌿</div><div class="hero-card-name">Nature's Prophet</div><div class="hero-card-games">98 матчей</div><div class="hero-card-winrate low">47% WR</div></div>
+                    <div class="hero-card"><div class="hero-card-icon" style="background: linear-gradient(135deg, #f39c12, #e67e22);">⚡</div><div class="hero-card-name">Zeus</div><div class="hero-card-games">89 матчей</div><div class="hero-card-winrate high">61% WR</div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page" id="page-training">
+            <div class="training-hero">
+                <h1>🎮 Dota2 Skill Enhancer</h1>
+                <p>Прокачай своё понимание игры через интерактивные тренировки. Каждая сессия приближает тебя к следующему рангу.</p>
+            </div>
+
+            <div class="training-modes">
+                <div class="mode-card" onclick="openTraining('lasthit')">
+                    <div class="mode-icon" style="background: rgba(231, 76, 60, 0.15);">🎯</div>
+                    <div class="mode-content">
+                        <div class="mode-title">Тренажёр ластхита</div>
+                        <div class="mode-description">Практикуй добивание крипов. Крипы появляются с разным HP и ты должен нанести последний удар в нужный момент. Учись фармить эффективно!</div>
+                        <div class="mode-tags"><span class="mode-tag easy">Фарм</span><span class="mode-tag time">5 минут</span><span class="mode-tag medium">Средне</span></div>
+                    </div>
+                    <div class="mode-meta">
+                        <div class="mode-difficulty"><div class="mode-difficulty-dot filled"></div><div class="mode-difficulty-dot filled"></div><div class="mode-difficulty-dot filled"></div><div class="mode-difficulty-dot"></div><div class="mode-difficulty-dot"></div></div>
+                        <div class="mode-progress-text">Лучший: 47/50</div>
+                        <div class="mode-progress-bar"><div class="mode-progress-fill" style="width: 94%; background: var(--gradient-fire);"></div></div>
+                        <button class="mode-start-btn primary">Начать</button>
+                    </div>
+                </div>
+
+                <div class="mode-card" onclick="openTraining('quiz')">
+                    <div class="mode-icon" style="background: rgba(52, 152, 219, 0.15);">🧠</div>
+                    <div class="mode-content">
+                        <div class="mode-title">Викторина по Dota 2</div>
+                        <div class="mode-description">Тест на знание механик, предметов, героев и стратегий. Вопросы разного уровня сложности. Проверь своё понимание игры!</div>
+                        <div class="mode-tags"><span class="mode-tag medium">Знание</span><span class="mode-tag time">10 вопросов</span><span class="mode-tag easy">Все уровни</span></div>
+                    </div>
+                    <div class="mode-meta">
+                        <div class="mode-difficulty"><div class="mode-difficulty-dot filled"></div><div class="mode-difficulty-dot filled"></div><div class="mode-difficulty-dot"></div><div class="mode-difficulty-dot"></div><div class="mode-difficulty-dot"></div></div>
+                        <div class="mode-progress-text">Лучший: 8/10</div>
+                        <div class="mode-progress-bar"><div class="mode-progress-fill" style="width: 80%; background: var(--gradient-ice);"></div></div>
+                        <button class="mode-start-btn primary">Начать</button>
+                    </div>
+                </div>
+
+                <div class="mode-card" onclick="openTraining('mapawareness')">
+                    <div class="mode-icon" style="background: rgba(46, 204, 113, 0.15);">🗺️</div>
+                    <div class="mode-content">
+                        <div class="mode-title">Осведомлённость карты</div>
+                        <div class="mode-description">На мини-карте появляются вражеские герои. Запоминай их позиции и отвечай, где находятся противники. Развивай game sense!</div>
+                        <div class="mode-tags"><span class="mode-tag hard">Game Sense</span><span class="mode-tag time">3 минуты</span><span class="mode-tag hard">Сложно</span></div>
+                    </div>
+                    <div class="mode-meta">
+                        <div class="mode-difficulty"><div class="mode-difficulty-dot filled"></div><div class="mode-difficulty-dot filled"></div><div class="mode-difficulty-dot filled"></div><div class="mode-difficulty-dot filled"></div><div class="mode-difficulty-dot"></div></div>
+                        <div class="mode-progress-text">Лучший: 12/15</div>
+                        <div class="mode-progress-bar"><div class="mode-progress-fill" style="width: 80%; background: var(--gradient-nature);"></div></div>
+                        <button class="mode-start-btn primary">Начать</button>
+                    </div>
+                </div>
+
+                <div class="mode-card" onclick="openTraining('itembuild')">
+                    <div class="mode-icon" style="background: rgba(155, 89, 182, 0.15);">🎒</div>
+                    <div class="mode-content">
+                        <div class="mode-title">Сборка предметов</div>
+                        <div class="mode-description">Выбери правильную сборку предметов для конкретного героя и ситуации. Научись адаптировать билд под игру!</div>
+                        <div class="mode-tags"><span class="mode-tag medium">Стратегия</span><span class="mode-tag time">8 вопросов</span><span class="mode-tag medium">Средне</span></div>
+                    </div>
+                    <div class="mode-meta">
+                        <div class="mode-difficulty"><div class="mode-difficulty-dot filled"></div><div class="mode-difficulty-dot filled"></div><div class="mode-difficulty-dot filled"></div><div class="mode-difficulty-dot"></div><div class="mode-difficulty-dot"></div></div>
+                        <div class="mode-progress-text">Лучший: 6/8</div>
+                        <div class="mode-progress-bar"><div class="mode-progress-fill" style="width: 75%; background: var(--gradient-void);"></div></div>
+                        <button class="mode-start-btn primary">Начать</button>
+                    </div>
+                </div>
+
+                <div class="mode-card" onclick="openTraining('combo')">
+                    <div class="mode-icon" style="background: rgba(243, 156, 18, 0.15);">⚡</div>
+                    <div class="mode-content">
+                        <div class="mode-title">Тренажёр комбо</div>
+                        <div class="mode-description">Запоминай и воспроизводи комбинации способностей героев. Нажимай кнопки в правильном порядке на время!</div>
+                        <div class="mode-tags"><span class="mode-tag hard">Механика</span><span class="mode-tag time">На время</span><span class="mode-tag hard">Сложно</span></div>
+                    </div>
+                    <div class="mode-meta">
+                        <div class="mode-difficulty"><div class="mode-difficulty-dot filled"></div><div class="mode-difficulty-dot filled"></div><div class="mode-difficulty-dot filled"></div><div class="mode-difficulty-dot filled"></div><div class="mode-difficulty-dot filled"></div></div>
+                        <div class="mode-progress-text">Лучший: 5/7 комбо</div>
+                        <div class="mode-progress-bar"><div class="mode-progress-fill" style="width: 71%; background: linear-gradient(135deg, #f39c12, #e74c3c);"></div></div>
+                        <button class="mode-start-btn primary">Начать</button>
+                    </div>
+                </div>
+
+                <div class="mode-card" onclick="openTraining('decision')">
+                    <div class="mode-icon" style="background: rgba(0, 212, 255, 0.15);">💡</div>
+                    <div class="mode-content">
+                        <div class="mode-title">Принятие решений</div>
+                        <div class="mode-description">Ситуационные задачи: фармить или драться? Пушить или рошан? Тренируй макро-игру и принятие решений в реальном времени.</div>
+                        <div class="mode-tags"><span class="mode-tag medium">Макро</span><span class="mode-tag time">12 сценариев</span><span class="mode-tag medium">Средне</span></div>
+                    </div>
+                    <div class="mode-meta">
+                        <div class="mode-difficulty"><div class="mode-difficulty-dot filled"></div><div class="mode-difficulty-dot filled"></div><div class="mode-difficulty-dot filled"></div><div class="mode-difficulty-dot"></div><div class="mode-difficulty-dot"></div></div>
+                        <div class="mode-progress-text">Лучший: 9/12</div>
+                        <div class="mode-progress-bar"><div class="mode-progress-fill" style="width: 75%; background: linear-gradient(135deg, #00d4ff, #3498db);"></div></div>
+                        <button class="mode-start-btn primary">Начать</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page" id="page-analytics">
+            <div class="profile-hero" style="padding-bottom: 0;">
+                <div class="section-title" style="font-size: 1.8rem;">📊 Аналитика прогресса</div>
+                <div class="section-subtitle">Отслеживай свой рост и находи слабые места</div>
+            </div>
+
+            <div class="analytics-grid" style="padding-top: 1.5rem;">
+                <div class="analytics-card">
+                    <div class="analytics-card-title">📈 Ластхит за неделю</div>
+                    <div class="chart-bars">
+                        <div class="chart-bar" style="height: 60%; background: var(--gradient-fire);"><div class="chart-bar-value">38</div><div class="chart-bar-label">Пн</div></div>
+                        <div class="chart-bar" style="height: 75%; background: var(--gradient-fire);"><div class="chart-bar-value">42</div><div class="chart-bar-label">Вт</div></div>
+                        <div class="chart-bar" style="height: 50%; background: var(--gradient-fire);"><div class="chart-bar-value">35</div><div class="chart-bar-label">Ср</div></div>
+                        <div class="chart-bar" style="height: 85%; background: var(--gradient-fire);"><div class="chart-bar-value">47</div><div class="chart-bar-label">Чт</div></div>
+                        <div class="chart-bar" style="height: 70%; background: var(--gradient-fire);"><div class="chart-bar-value">41</div><div class="chart-bar-label">Пт</div></div>
+                        <div class="chart-bar" style="height: 90%; background: var(--gradient-fire);"><div class="chart-bar-value">49</div><div class="chart-bar-label">Сб</div></div>
+                        <div class="chart-bar" style="height: 80%; background: var(--gradient-fire);"><div class="chart-bar-value">45</div><div class="chart-bar-label">Вс</div></div>
+                    </div>
+                </div>
+
+                <div class="analytics-card">
+                    <div class="analytics-card-title">🧠 Результаты викторин</div>
+                    <div class="chart-bars">
+                        <div class="chart-bar" style="height: 50%; background: var(--gradient-ice);"><div class="chart-bar-value">5/10</div><div class="chart-bar-label">Пн</div></div>
+                        <div class="chart-bar" style="height: 70%; background: var(--gradient-ice);"><div class="chart-bar-value">7/10</div><div class="chart-bar-label">Вт</div></div>
+                        <div class="chart-bar" style="height: 60%; background: var(--gradient-ice);"><div class="chart-bar-value">6/10</div><div class="chart-bar-label">Ср</div></div>
+                        <div class="chart-bar" style="height: 80%; background: var(--gradient-ice);"><div class="chart-bar-value">8/10</div><div class="chart-bar-label">Чт</div></div>
+                        <div class="chart-bar" style="height: 75%; background: var(--gradient-ice);"><div class="chart-bar-value">7.5/10</div><div class="chart-bar-label">Пт</div></div>
+                        <div class="chart-bar" style="height: 85%; background: var(--gradient-ice);"><div class="chart-bar-value">8.5/10</div><div class="chart-bar-label">Сб</div></div>
+                        <div class="chart-bar" style="height: 90%; background: var(--gradient-ice);"><div class="chart-bar-value">9/10</div><div class="chart-bar-label">Вс</div></div>
+                    </div>
+                </div>
+
+                <div class="analytics-card">
+                    <div class="analytics-card-title">⏱️ Активность за неделю</div>
+                    <div class="weekly-summary">
+                        <div class="week-day"><div class="week-day-name">Пн</div><div class="week-day-bar"><div class="week-day-fill" style="height: 40%;"></div><div class="week-day-value">15м</div></div></div>
+                        <div class="week-day"><div class="week-day-name">Вт</div><div class="week-day-bar"><div class="week-day-fill" style="height: 60%;"></div><div class="week-day-value">25м</div></div></div>
+                        <div class="week-day"><div class="week-day-name">Ср</div><div class="week-day-bar"><div class="week-day-fill" style="height: 30%;"></div><div class="week-day-value">10м</div></div></div>
+                        <div class="week-day"><div class="week-day-name">Чт</div><div class="week-day-bar"><div class="week-day-fill" style="height: 80%;"></div><div class="week-day-value">35м</div></div></div>
+                        <div class="week-day"><div class="week-day-name">Пт</div><div class="week-day-bar"><div class="week-day-fill" style="height: 55%;"></div><div class="week-day-value">20м</div></div></div>
+                        <div class="week-day"><div class="week-day-name">Сб</div><div class="week-day-bar"><div class="week-day-fill" style="height: 100%;"></div><div class="week-day-value">50м</div></div></div>
+                        <div class="week-day"><div class="week-day-name">Вс</div><div class="week-day-bar"><div class="week-day-fill" style="height: 70%;"></div><div class="week-day-value">30м</div></div></div>
+                    </div>
+                </div>
+
+                <div class="analytics-card">
+                    <div class="analytics-card-title">💡 Рекомендации</div>
+                    <ul class="recommendations">
+                        <li><div class="rec-icon tip">💡</div><div>Потренируй ластхит под таверами — твой результат снизился на 15%</div></li>
+                        <li><div class="rec-icon good">✅</div><div>Отличный прогресс в викторинах! +40% за месяц</div></li>
+                        <li><div class="rec-icon warn">⚠️</div><div>Скиллшоты — слабое место. Попробуй режим комбо</div></li>
+                        <li><div class="rec-icon tip">💡</div><div>Тренируйся каждый день хотя бы 10 минут для лучшего результата</div></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="trainingModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        function switchPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + page).classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.querySelectorAll(`.nav-link[data-page="${page}"]`).forEach(l => l.classList.add('active'));
+            document.querySelectorAll('.mobile-nav-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll(`.mobile-nav-btn[data-page="${page}"]`).forEach(b => b.classList.add('active'));
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function openTraining(type) {
+            const modal = document.getElementById('trainingModal');
+            const content = document.getElementById('modalContent');
+            switch(type) {
+                case 'lasthit': content.innerHTML = getLastHitHTML(); startLastHitGame(); break;
+                case 'quiz': content.innerHTML = getQuizHTML(); startQuiz(); break;
+                case 'mapawareness': content.innerHTML = getMapAwarenessHTML(); startMapGame(); break;
+                case 'itembuild': content.innerHTML = getItemBuildHTML(); startItemBuild(); break;
+                case 'combo': content.innerHTML = getComboHTML(); startCombo(); break;
+                case 'decision': content.innerHTML = getDecisionHTML(); startDecision(); break;
+            }
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('trainingModal').classList.remove('active');
+            if (lastHitInterval) clearInterval(lastHitInterval);
+            if (mapInterval) clearInterval(mapInterval);
+            if (comboTimer) clearInterval(comboTimer);
+        }
+
+        // ===== LAST HIT GAME =====
+        let lastHitInterval, lastHitScore = 0, lastHitMissed = 0, lastHitTime = 30, creeps = [];
+        function getLastHitHTML() {
+            return `<div class="lasthit-game"><div class="modal-title">🎯 Тренажёр ластхита</div><div class="modal-subtitle">Кликай на вражеских крипов когда их HP критически низкое!</div>
+            <div class="lasthit-score"><div class="lasthit-score-item"><div class="lasthit-score-value" style="color: var(--accent-green);" id="lhScore">0</div><div class="lasthit-score-label">Успешно</div></div>
+            <div class="lasthit-score-item"><div class="lasthit-score-value" style="color: var(--accent-red);" id="lhMissed">0</div><div class="lasthit-score-label">Промахи</div></div></div>
+            <div class="lasthit-timer" id="lhTimer">⏱️ 0:30</div><div class="lasthit-arena" id="lhArena"></div></div>`;
+        }
+        function startLastHitGame() {
+            lastHitScore = 0; lastHitMissed = 0; lastHitTime = 30; creeps = []; renderCreeps(); updateLHScore();
+            lastHitInterval = setInterval(() => {
+                lastHitTime--;
+                document.getElementById('lhTimer').textContent = `⏱️ 0:${lastHitTime.toString().padStart(2, '0')}`;
+                creeps.forEach((c, i) => { if (c.type === 'enemy') { c.hp -= Math.floor(Math.random() * 3) + 1; if (c.hp <= 0) { lastHitMissed++; updateLHScore(); creeps.splice(i, 1); } } });
+                if (creeps.length < 5 && Math.random() > 0.5) spawnCreep();
+                renderCreeps();
+                if (lastHitTime <= 0) { clearInterval(lastHitInterval); showLastHitResults(); }
+            }, 1000);
+        }
+        function spawnCreep() { const type = Math.random() > 0.4 ? 'enemy' : 'ally'; const maxHp = type === 'enemy' ? Math.floor(Math.random() * 200) + 100 : 500; creeps.push({ type, hp: maxHp, maxHp, id: Date.now() + Math.random() }); }
+        function renderCreeps() { const arena = document.getElementById('lhArena'); if (!arena) return; arena.innerHTML = creeps.map((c, i) => `<div class="creep" onclick="hitCreep(${i})"><div class="creep-icon ${c.type === 'ally' ? 'creep-ally' : 'creep-enemy'}">${c.type === 'ally' ? '🛡️' : '💀'}</div><div class="creep-hp">${c.hp}/${c.maxHp}</div><div class="creep-hp-bar"><div class="creep-hp-fill ${c.hp < c.maxHp * 0.3 ? 'low' : ''}" style="width: ${(c.hp / c.maxHp) * 100}%"></div></div></div>`).join(''); }
+        function hitCreep(index) { const creep = creeps[index]; if (!creep || creep.type !== 'enemy') return; if (creep.hp <= 40) { lastHitScore++; showFeedback('✓ LAST HIT!', 'var(--accent-green)'); creeps.splice(index, 1); } else { lastHitMissed++; showFeedback('✕ РАНО!', 'var(--accent-red)'); creep.hp -= 20; } updateLHScore(); renderCreeps(); }
+        function updateLHScore() { const scoreEl = document.getElementById('lhScore'); const missedEl = document.getElementById('lhMissed'); if (scoreEl) scoreEl.textContent = lastHitScore; if (missedEl) missedEl.textContent = lastHitMissed; }
+        function showFeedback(text, color) { const fb = document.createElement('div'); fb.className = 'lasthit-feedback'; fb.textContent = text; fb.style.color = color; fb.style.left = '50%'; fb.style.top = '50%'; fb.style.transform = 'translateX(-50%)'; document.body.appendChild(fb); setTimeout(() => fb.remove(), 800); }
+        function showLastHitResults() { const total = lastHitScore + lastHitMissed; const accuracy = total > 0 ? Math.round((lastHitScore / total) * 100) : 0; const content = document.getElementById('modalContent'); content.innerHTML = `<div class="results-screen"><div class="results-score">${lastHitScore}</div><div class="results-label">Успешных ластхитов за 30 секунд</div><div class="results-stats"><div class="results-stat"><div class="results-stat-value" style="color: var(--accent-green);">${accuracy}%</div><div class="results-stat-label">Точность</div></div><div class="results-stat"><div class="results-stat-value" style="color: var(--accent-red);">${lastHitMissed}</div><div class="results-stat-label">Промахов</div></div><div class="results-stat"><div class="results-stat-value" style="color: var(--accent-gold);">+${Math.round(accuracy / 5)} XP</div><div class="results-stat-label">Получено XP</div></div></div><button class="results-btn primary" onclick="openTraining('lasthit')">🔄 Ещё раз</button><button class="results-btn secondary" onclick="closeModal()">Закрыть</button></div>`; }
+
+        // ===== QUIZ GAME =====
+        const quizQuestions = [
+            { q: "Какой предмет даёт наибольшую скорость передвижения?", options: ["Boots of Travel 2", "Guardian Greaves", "Octarine Core", "Abyssal Blade"], correct: 0 },
+            { q: "Сколько золота даёт убийство героя без серии?", options: ["150", "200", "250", "300"], correct: 1 },
+            { q: "Какой герой может купить Aegis of the Immortal?", options: ["Любой герой", "Только керри", "Никто, это выпадает с Рошана", "Только саппорты"], correct: 2 },
+            { q: "Что делает предмет Black King Bar?", options: ["Даёт невидимость", "Даёт магический иммунитет", "Увеличивает урон", "Ускоряет передвижение"], correct: 1 },
+            { q: "Сколько слотов в инвентаре у героя?", options: ["4", "5", "6", "8"], correct: 2 },
+            { q: "Какой атрибут увеличивает скорость атаки?", options: ["Сила", "Ловкость", "Интеллект", "Все атрибуты"], correct: 1 },
+            { q: "Что такое 'пулл' в Dota 2?", options: ["Оттягивание крипов на нейтралов", "Покупка предмета", "Использование способности", "Вызов союзника"], correct: 0 },
+            { q: "Какой герой имеет способность 'Black Hole'?", options: ["Enigma", "Dark Seer", "Faceless Void", "Magnus"], correct: 0 },
+            { q: "Сколько башен на каждой базе (без тронов)?", options: ["3", "4", "5", "6"], correct: 2 },
+            { q: "Что происходит при покупке Town Portal Scroll?", options: ["Герой телепортируется на базу", "Герой получает TP для телепортации к строениям", "Герой становится невидимым", "Герой восстанавливает HP"], correct: 1 }
+        ];
+        let currentQuiz = 0, quizScore = 0, quizAnswered = false;
+        function getQuizHTML() { return `<div class="quiz-game"><div class="modal-title">🧠 Викторина по Dota 2</div><div class="quiz-progress"><div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressFill" style="width: 0%;"></div></div><div class="quiz-progress-text" id="quizProgressText">Вопрос 1 из 10</div></div><div class="quiz-question" id="quizQuestion"></div><div class="quiz-options" id="quizOptions"></div></div>`; }
+        function startQuiz() { currentQuiz = 0; quizScore = 0; quizAnswered = false; renderQuizQuestion(); }
+        function renderQuizQuestion() { if (currentQuiz >= quizQuestions.length) { showQuizResults(); return; } quizAnswered = false; const q = quizQuestions[currentQuiz]; document.getElementById('quizQuestion').textContent = q.q; document.getElementById('quizProgressFill').style.width = `${(currentQuiz / quizQuestions.length) * 100}%`; document.getElementById('quizProgressText').textContent = `Вопрос ${currentQuiz + 1} из ${quizQuestions.length}`; document.getElementById('quizOptions').innerHTML = q.options.map((opt, i) => `<button class="quiz-option" onclick="answerQuiz(${i})">${opt}</button>`).join(''); }
+        function answerQuiz(index) { if (quizAnswered) return; quizAnswered = true; const q = quizQuestions[currentQuiz]; const options = document.querySelectorAll('.quiz-option'); options[q.correct].classList.add('correct'); if (index !== q.correct) options[index].classList.add('wrong'); else quizScore++; setTimeout(() => { currentQuiz++; renderQuizQuestion(); }, 1200); }
+        function showQuizResults() { const content = document.getElementById('modalContent'); content.innerHTML = `<div class="results-screen"><div class="results-score">${quizScore}/${quizQuestions.length}</div><div class="results-label">Правильных ответов</div><div class="results-stats"><div class="results-stat"><div class="results-stat-value" style="color: ${quizScore >= 7 ? 'var(--accent-green)' : quizScore >= 4 ? 'var(--accent-gold)' : 'var(--accent-red)'};">${quizScore >= 7 ? 'Отлично!' : quizScore >= 4 ? 'Неплохо' : 'Нужно подучить'}</div><div class="results-stat-label">Оценка</div></div><div class="results-stat"><div class="results-stat-value" style="color: var(--accent-gold);">+${quizScore * 15} XP</div><div class="results-stat-label">Получено XP</div></div></div><button class="results-btn primary" onclick="openTraining('quiz')">🔄 Ещё раз</button><button class="results-btn secondary" onclick="closeModal()">Закрыть</button></div>`; }
+
+        // ===== MAP AWARENESS GAME =====
+        let mapInterval, mapScore = 0, mapRound = 0, maxMapRounds = 10;
+        function getMapAwarenessHTML() { return `<div class="map-game"><div class="modal-title">🗺️ Осведомлённость карты</div><div class="modal-subtitle">Запомни позиции врагов на 3 секунды, затем укажи где они!</div><div class="map-instructions" id="mapInstructions">Приготовься...</div><div class="lasthit-score"><div class="lasthit-score-item"><div class="lasthit-score-value" style="color: var(--accent-green);" id="mapScoreDisplay">0</div><div class="lasthit-score-label">Угадано</div></div><div class="lasthit-score-item"><div class="lasthit-score-value" id="mapRoundDisplay">0/${maxMapRounds}</div><div class="lasthit-score-label">Раунд</div></div></div><div class="map-grid" id="mapGrid"></div></div>`; }
+        function startMapGame() { mapScore = 0; mapRound = 0; nextMapRound(); }
+        function nextMapRound() { if (mapRound >= maxMapRounds) { showMapResults(); return; } mapRound++; document.getElementById('mapScoreDisplay').textContent = mapScore; document.getElementById('mapRoundDisplay').textContent = `${mapRound}/${maxMapRounds}`; const grid = document.getElementById('mapGrid'); const enemyPositions = []; const numEnemies = Math.floor(Math.random() * 3) + 1; grid.innerHTML = ''; for (let i = 0; i < 25; i++) { const cell = document.createElement('div'); cell.className = 'map-cell'; cell.dataset.index = i; cell.onclick = () => selectMapCell(i, enemyPositions); grid.appendChild(cell); } while (enemyPositions.length < numEnemies) { const pos = Math.floor(Math.random() * 25); if (!enemyPositions.includes(pos)) enemyPositions.push(pos); } const instructions = document.getElementById('mapInstructions'); instructions.textContent = `👀 Запомни позиции! (${numEnemies} врагов)`; enemyPositions.forEach(pos => { grid.children[pos].classList.add('enemy-spotted'); grid.children[pos].textContent = '👹'; }); setTimeout(() => { for (let i = 0; i < 25; i++) { grid.children[i].classList.remove('enemy-spotted'); grid.children[i].textContent = ''; } instructions.textContent = `🎯 Где были враги? Выбери ${numEnemies} клеток!`; grid.dataset.enemies = JSON.stringify(enemyPositions); grid.dataset.selected = '0'; }, 3000); }
+        function selectMapCell(index, enemyPositions) { const grid = document.getElementById('mapGrid'); const enemies = JSON.parse(grid.dataset.enemies); const selected = parseInt(grid.dataset.selected); const numEnemies = enemies.length; if (selected >= numEnemies) return; const cell = grid.children[index]; if (cell.classList.contains('revealed')) return; cell.classList.add('revealed'); grid.dataset.selected = selected + 1; if (enemies.includes(index)) { cell.textContent = '✅'; cell.style.borderColor = 'var(--accent-green)'; mapScore++; document.getElementById('mapScoreDisplay').textContent = mapScore; } else { cell.textContent = '❌'; cell.style.borderColor = 'var(--accent-red)'; } if (parseInt(grid.dataset.selected) >= numEnemies) { enemies.forEach(pos => { if (!grid.children[pos].classList.contains('revealed')) { grid.children[pos].textContent = '👹'; grid.children[pos].style.borderColor = 'var(--accent-red)'; } }); setTimeout(() => nextMapRound(), 1500); } }
+        function showMapResults() { const content = document.getElementById('modalContent'); content.innerHTML = `<div class="results-screen"><div class="results-score">${mapScore}</div><div class="results-label">Правильных позиций за ${maxMapRounds} раундов</div><div class="results-stats"><div class="results-stat"><div class="results-stat-value" style="color: ${mapScore >= 15 ? 'var(--accent-green)' : mapScore >= 10 ? 'var(--accent-gold)' : 'var(--accent-red)'};">${mapScore >= 15 ? 'Великолепно!' : mapScore >= 10 ? 'Хорошо!' : 'Тренируйся!'}</div><div class="results-stat-label">Оценка</div></div><div class="results-stat"><div class="results-stat-value" style="color: var(--accent-gold);">+${mapScore * 10} XP</div><div class="results-stat-label">Получено XP</div></div></div><button class="results-btn primary" onclick="openTraining('mapawareness')">🔄 Ещё раз</button><button class="results-btn secondary" onclick="closeModal()">Закрыть</button></div>`; }
+
+        // ===== ITEM BUILD GAME =====
+        const itemBuildQuestions = [
+            { q: "Какой предмет первым стоит купить на Shadow Fiend против Burst-магов?", options: ["Black King Bar", "Power Treads", "Blink Dagger", "Manta Style"], correct: 0 },
+            { q: "Что лучше купить на саппорта когда враги сильно физически дамажат?", options: ["Glimmer Cape", "Force Staff", "Aeon Disk", "Ghost Scepter"], correct: 0 },
+            { q: "Какой предмет на Axe поможет инициировать драки?", options: ["Blink Dagger", "Heart of Tarrasque", "Blade Mail", "Vanguard"], correct: 0 },
+            { q: "Что купить на Phantom Assassin если у врагов много иллюзий?", options: ["Battle Fury", "Manta Style", "Butterfly", "Satanic"], correct: 1 },
+            { q: "Какой предмет на Crystal Maiden даст видение и спасёт союзника?", options: ["Glimmer Cape", "Aghanim's Scepter", "Force Staff", "Aeon Disk"], correct: 0 },
+            { q: "Что первым собрать на Anti-Mage для быстрого фарма?", options: ["Battle Fury", "Manta Style", "Power Treads → Wraith Band", "Abyssal Blade"], correct: 2 },
+            { q: "Какой предмет на Invoker поможет выжить в тимфайте?", options: ["Black King Bar", "Scythe of Vyse", "Aghanim's Shard", "Linken's Sphere"], correct: 0 },
+            { q: "Что купить против героя с высоким регеном (например, Huskar)?", options: ["Skull Basher", "Silver Edge", "Monkey King Bar", "Desolator"], correct: 2 }
+        ];
+        let itemBuildCurrent = 0, itemBuildScore = 0, itemBuildAnswered = false;
+        function getItemBuildHTML() { return `<div class="quiz-game"><div class="modal-title">🎒 Сборка предметов</div><div class="modal-subtitle">Выбери лучший предмет для ситуации</div><div class="quiz-progress"><div class="quiz-progress-bar"><div class="quiz-progress-fill" id="ibProgressFill" style="width: 0%;"></div></div><div class="quiz-progress-text" id="ibProgressText">Вопрос 1 из ${itemBuildQuestions.length}</div></div><div class="quiz-question" id="ibQuestion"></div><div class="quiz-options" id="ibOptions"></div></div>`; }
+        function startItemBuild() { itemBuildCurrent = 0; itemBuildScore = 0; itemBuildAnswered = false; renderItemBuildQuestion(); }
+        function renderItemBuildQuestion() { if (itemBuildCurrent >= itemBuildQuestions.length) { showItemBuildResults(); return; } itemBuildAnswered = false; const q = itemBuildQuestions[itemBuildCurrent]; document.getElementById('ibQuestion').textContent = q.q; document.getElementById('ibProgressFill').style.width = `${(itemBuildCurrent / itemBuildQuestions.length) * 100}%`; document.getElementById('ibProgressText').textContent = `Вопрос ${itemBuildCurrent + 1} из ${itemBuildQuestions.length}`; document.getElementById('ibOptions').innerHTML = q.options.map((opt, i) => `<button class="quiz-option" onclick="answerItemBuild(${i})">${opt}</button>`).join(''); }
+        function answerItemBuild(index) { if (itemBuildAnswered) return; itemBuildAnswered = true; const q = itemBuildQuestions[itemBuildCurrent]; const options = document.querySelectorAll('#ibOptions .quiz-option'); options[q.correct].classList.add('correct'); if (index !== q.correct) options[index].classList.add('wrong'); else itemBuildScore++; setTimeout(() => { itemBuildCurrent++; renderItemBuildQuestion(); }, 1500); }
+        function showItemBuildResults() { const content = document.getElementById('modalContent'); content.innerHTML = `<div class="results-screen"><div class="results-score">${itemBuildScore}/${itemBuildQuestions.length}</div><div class="results-label">Правильных сборок</div><div class="results-stats"><div class="results-stat"><div class="results-stat-value" style="color: var(--accent-gold);">+${itemBuildScore * 12} XP</div><div class="results-stat-label">Получено XP</div></div></div><button class="results-btn primary" onclick="openTraining('itembuild')">🔄 Ещё раз</button><button class="results-btn secondary" onclick="closeModal()">Закрыть</button></div>`; }
+
+        // ===== COMBO TRAINER =====
+        let comboTimer, comboTime = 10, comboScore = 0, currentCombo = 0, comboSequence = [], playerSequence = [];
+        const heroCombos = [
+            { hero: "Invoker", combo: ["Q", "Q", "W", "E"], name: "Sun Strike → Tornado → EMP" },
+            { hero: "Shadow Fiend", combo: ["E", "R", "D"], name: "Shadowraze → Requiem" },
+            { hero: "Pudge", combo: ["Q", "W", "R"], name: "Hook → Rot → Dismember" },
+            { hero: "Crystal Maiden", combo: ["Q", "R"], name: "Frostbite → Freezing Field" },
+            { hero: "Zeus", combo: ["Q", "W", "R"], name: "Arc Lightning → Lightning Bolt → Thundergod's Wrath" },
+            { hero: "Lion", combo: ["Q", "W", "R"], name: "Earth Spike → Hex → Finger of Death" },
+            { hero: "Tiny", combo: ["Q", "W", "T"], name: "Avalanche → Toss" }
+        ];
+        function getComboHTML() { return `<div class="lasthit-game"><div class="modal-title">⚡ Тренажёр комбо</div><div class="modal-subtitle">Запомни и повтори последовательность способностей!</div><div class="lasthit-score"><div class="lasthit-score-item"><div class="lasthit-score-value" style="color: var(--accent-green);" id="comboScoreDisplay">0</div><div class="lasthit-score-label">Комбо</div></div><div class="lasthit-score-item"><div class="lasthit-score-value" id="comboTimerDisplay">⏱️ 10</div><div class="lasthit-score-label">Время</div></div></div><div id="comboPhase1" style="text-align: center; padding: 1rem;"><div style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem;" id="comboHeroName"></div><div style="color: var(--text-secondary); font-size: 0.85rem;" id="comboSequenceDisplay"></div></div><div id="comboPhase2" style="display: none; text-align: center; padding: 1rem;"><div style="font-size: 1rem; font-weight: 600; margin-bottom: 1rem;">Повтори последовательность:</div><div id="comboButtons" style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;"></div><div id="comboPlayerInput" style="margin-top: 1rem; font-size: 1.2rem; font-weight: 700; min-height: 30px;"></div></div></div>`; }
+        function startCombo() { comboScore = 0; currentCombo = 0; nextCombo(); }
+        function nextCombo() { if (currentCombo >= 5) { showComboResults(); return; } const combo = heroCombos[currentCombo % heroCombos.length]; comboSequence = combo.combo; playerSequence = []; document.getElementById('comboPhase1').style.display = 'block'; document.getElementById('comboPhase2').style.display = 'none'; document.getElementById('comboHeroName').textContent = combo.hero; document.getElementById('comboSequenceDisplay').textContent = `Комбо: ${combo.combo.join(' → ')} (${combo.name})`; comboTime = Math.max(3, 7 - currentCombo); document.getElementById('comboTimerDisplay').textContent = `⏱️ ${comboTime}`; comboTimer = setInterval(() => { comboTime--; document.getElementById('comboTimerDisplay').textContent = `⏱️ ${comboTime}`; if (comboTime <= 0) { clearInterval(comboTimer); showComboInput(); } }, 1000); }
+        function showComboInput() { document.getElementById('comboPhase1').style.display = 'none'; document.getElementById('comboPhase2').style.display = 'block'; const allButtons = ['Q', 'W', 'E', 'R', 'T', 'D', 'F']; document.getElementById('comboButtons').innerHTML = allButtons.map(btn => `<button class="mode-start-btn secondary" onclick="pressComboButton('${btn}')" style="min-width: 50px; padding: 12px;">${btn}</button>`).join(''); }
+        function pressComboButton(btn) { playerSequence.push(btn); document.getElementById('comboPlayerInput').textContent = playerSequence.join(' → '); if (playerSequence.length === comboSequence.length) { const isCorrect = playerSequence.every((p, i) => p === comboSequence[i]); if (isCorrect) { comboScore++; document.getElementById('comboScoreDisplay').textContent = comboScore; showFeedback('✓ КОМБО!', 'var(--accent-green)'); } else { showFeedback('✕ НЕВЕРНО', 'var(--accent-red)'); } setTimeout(() => { currentCombo++; nextCombo(); }, 1000); } }
+        function showComboResults() { const content = document.getElementById('modalContent'); content.innerHTML = `<div class="results-screen"><div class="results-score">${comboScore}/5</div><div class="results-label">Успешных комбо</div><div class="results-stats"><div class="results-stat"><div class="results-stat-value" style="color: var(--accent-gold);">+${comboScore * 20} XP</div><div class="results-stat-label">Получено XP</div></div></div><button class="results-btn primary" onclick="openTraining('combo')">🔄 Ещё раз</button><button class="results-btn secondary" onclick="closeModal()">Закрыть</button></div>`; }
+
+        // ===== DECISION MAKING GAME =====
+        const decisionScenarios = [
+            { scenario: "15 минута. Ты керри с 3 предметами. Вражеский мидер один на миде без вардов. Твоя команда хочет драться на Рошане.", options: ["Пойти с командой на Рошана", "Пушить мид пока враг один", "Фармить джунгли", "Купить варды и поставить на Рошане"], correct: 1, explanation: "Пушить мид — лучшее решение. Враг потеряет вышку, а команда может оттянуть Рошана." },
+            { scenario: "25 минута. У врагов 5 героев на Рошане. Ты — саппорт с Glimmer Cape. Твоя команда далеко.", options: ["Бежать к Рошану и попытаться спасти", "Пушить вышку на другой линии", "Купить Smoke и попробовать Glimmer на керри", "Фармить и ждать"], correct: 2, explanation: "Smoke + Glimmer Cape — шанс спасти керри. Но если слишком далеко — лучше пушить." },
+            { scenario: "30 минута. Игра равная. У твоей команды есть Aegis. Враги без Buyback.", options: ["Срочно пушить базы", "Взять Рошана", "Фармить и ждать ошибки врагов", "Искать драку 5 на 5"], correct: 0, explanation: "С Aegis и без Buyback у врагов — лучшее время для пуша баз!" },
+            { scenario: "10 минута. Ты мидер. Вражеский саппорт стоит на миде и мешает фармить.", options: ["Попросить ганг от оффлейнера", "Фармить под тавером", "Пушить крипов и ротироваться", "Купить Tango и стоять на месте"], correct: 2, explanation: "Быстрая пушка крипов и ротация на другую линию — лучший вариант." },
+            { scenario: "40 минута. Мегакрипы у вашей базы. Враги фармят вашу джунгли.", options: ["Клеарить мегакрипы", "Драться с врагами в джунглях", "Пушить мид", "Ждать у трона"], correct: 0, explanation: "Мегакрипы — приоритет №1. Без них база не упадёт." }
+        ];
+        let decisionCurrent = 0, decisionScore = 0, decisionAnswered = false;
+        function getDecisionHTML() { return `<div class="quiz-game"><div class="modal-title">💡 Принятие решений</div><div class="modal-subtitle">Выбери лучшее решение в игровой ситуации</div><div class="quiz-progress"><div class="quiz-progress-bar"><div class="quiz-progress-fill" id="decProgressFill" style="width: 0%;"></div></div><div class="quiz-progress-text" id="decProgressText">Сценарий 1 из ${decisionScenarios.length}</div></div><div class="quiz-question" id="decQuestion"></div><div class="quiz-options" id="decOptions"></div><div id="decExplanation" style="margin-top: 1rem; padding: 1rem; background: var(--bg-secondary); border-radius: 10px; display: none; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;"></div></div>`; }
+        function startDecision() { decisionCurrent = 0; decisionScore = 0; decisionAnswered = false; renderDecisionQuestion(); }
+        function renderDecisionQuestion() { if (decisionCurrent >= decisionScenarios.length) { showDecisionResults(); return; } decisionAnswered = false; const s = decisionScenarios[decisionCurrent]; document.getElementById('decQuestion').textContent = s.scenario; document.getElementById('decProgressFill').style.width = `${(decisionCurrent / decisionScenarios.length) * 100}%`; document.getElementById('decProgressText').textContent = `Сценарий ${decisionCurrent + 1} из ${decisionScenarios.length}`; document.getElementById('decExplanation').style.display = 'none'; document.getElementById('decOptions').innerHTML = s.options.map((opt, i) => `<button class="quiz-option" onclick="answerDecision(${i})">${opt}</button>`).join(''); }
+        function answerDecision(index) { if (decisionAnswered) return; decisionAnswered = true; const s = decisionScenarios[decisionCurrent]; const options = document.querySelectorAll('#decOptions .quiz-option'); options[s.correct].classList.add('correct'); if (index !== s.correct) options[index].classList.add('wrong'); else decisionScore++; const expl = document.getElementById('decExplanation'); expl.textContent = `💡 ${s.explanation}`; expl.style.display = 'block'; setTimeout(() => { decisionCurrent++; renderDecisionQuestion(); }, 3000); }
+        function showDecisionResults() { const content = document.getElementById('modalContent'); content.innerHTML = `<div class="results-screen"><div class="results-score">${decisionScore}/${decisionScenarios.length}</div><div class="results-label">Правильных решений</div><div class="results-stats"><div class="results-stat"><div class="results-stat-value" style="color: var(--accent-gold);">+${decisionScore * 18} XP</div><div class="results-stat-label">Получено XP</div></div></div><button class="results-btn primary" onclick="openTraining('decision')">🔄 Ещё раз</button><button class="results-btn secondary" onclick="closeModal()">Закрыть</button></div>`; }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => { document.querySelectorAll('.mmr-bar-fill, .xp-fill, .mode-progress-fill, .chart-bar, .week-day-fill').forEach(el => el.style.transition = 'all 1.5s ease'); }, 500);
+        });
+
+        document.getElementById('trainingModal').addEventListener('click', (e) => { if (e.target === document.getElementById('trainingModal')) closeModal(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+    </script>
+</body>
+</html>
